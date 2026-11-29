@@ -1,0 +1,146 @@
+.taskCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 18px;
+  background-color: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease, background-color 0.15s ease,
+    border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.taskCard:hover {
+  background-color: #1c1c1c;
+  border-color: #3f3f3f;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1.8px solid #555555;
+  background-color: transparent;
+  color: #000000;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.taskCard:hover .checkbox {
+  border-color: #888888;
+}
+
+.checked {
+  background-color: #ffffff;
+  border-color: #ffffff;
+}
+
+.taskCard:hover .checked {
+  border-color: #ffffff;
+}
+
+.checkIcon {
+  width: 13px;
+  height: 13px;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.checked .checkIcon {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.taskText {
+  flex: 1;
+  margin: 0;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: 0.15px;
+  line-height: 1.5;
+  color: #f5f5f7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  word-break: break-word;
+  transition: color 0.15s ease;
+}
+
+.completed {
+  background-color: #0f0f0f;
+  border-color: #1f1f1f;
+}
+
+.completed .taskText {
+  color: #6e6e6e;
+  text-decoration: line-through;
+}
+
+.previouslyUncompleted {
+  background-color: rgba(250, 204, 21, 0.08);
+  border-color: rgba(250, 204, 21, 0.65);
+}
+
+.previouslyUncompleted:hover {
+  background-color: rgba(250, 204, 21, 0.14);
+  border-color: #fde047;
+}
+
+.previouslyUncompleted .checkbox {
+  border-color: #facc15;
+}
+
+.previouslyUncompleted:hover .checkbox {
+  border-color: #ffffff;
+}
+
+.previouslyUncompleted .taskText {
+  color: #ffffff;
+}
+
+.overdueIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #facc15;
+}
+
+.deleteButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background-color: transparent;
+  color: #777777;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.taskCard:hover .deleteButton {
+  opacity: 1;
+}
+
+.deleteButton:hover {
+  background-color: rgba(255, 77, 77, 0.12);
+  color: #ff5c5c;
+}

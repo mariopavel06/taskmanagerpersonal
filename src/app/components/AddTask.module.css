@@ -1,0 +1,36 @@
+.buttonWrapper {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 50;
+}
+
+.addTaskBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 16px;
+  background-color: #181818;
+  border: 1px solid #333333;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+  transition: transform 0.18s ease, background-color 0.18s ease,
+    border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.addTaskBtn:hover {
+  background-color: #242424;
+  border-color: #666666;
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85),
+    0 0 12px rgba(255, 255, 255, 0.08);
+}
+
+.addTaskBtn:active {
+  transform: translateY(0) scale(0.95);
+}
