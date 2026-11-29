@@ -105,6 +105,11 @@ export default function Home() {
     return <Login />;
   }
 
+  const formattedTodayDate = today.toLocaleDateString("en-CA");
+  const formattedSelectedDate = selectedDate.toLocaleDateString("en-CA");
+
+  const canAddTaskAppear = formattedTodayDate <= formattedSelectedDate;
+
   return (
     <main className={styles.tasksContainer}>
       <header className={styles.header}>
@@ -177,7 +182,7 @@ export default function Home() {
         <MainTasks refreshKey={refreshKey} selectedDate={selectedDate} />
       </div>
 
-      <AddTask setTaskAdder={setTaskAdder} />
+      {canAddTaskAppear && <AddTask setTaskAdder={setTaskAdder}/>}
       {taskAdder && (
         <TaskAdder
           setTaskAdder={setTaskAdder}

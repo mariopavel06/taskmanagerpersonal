@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Clock } from "lucide-react";
+import { Clock, Trash2 } from "lucide-react";
 import styles from "./TaskCard.module.css";
 
 interface TaskCardProps {
@@ -70,32 +70,17 @@ export default function TaskCard({
         </span>
       )}
 
-      {onDelete && (
-        <button
-          type="button"
-          aria-label="Delete task"
-          className={styles.deleteButton}
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete();
-          }}
-        >
-          <svg
-            viewBox="0 0 16 16"
-            width="16"
-            height="16"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M4 4L12 12M12 4L4 12"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-      )}
+      <button
+        type="button"
+        aria-label="Delete task"
+        className={styles.deleteButton}
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete?.();
+        }}
+      >
+        <Trash2 size={16} strokeWidth={2} />
+      </button>
     </div>
   );
 }

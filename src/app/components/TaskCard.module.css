@@ -124,23 +124,23 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: 9px;
   background-color: transparent;
-  color: #777777;
+  color: #666666;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
-}
-
-.taskCard:hover .deleteButton {
-  opacity: 1;
+  transition: background-color 0.15s ease, color 0.15s ease,
+    transform 0.1s ease;
 }
 
 .deleteButton:hover {
-  background-color: rgba(255, 77, 77, 0.12);
+  background-color: rgba(255, 77, 77, 0.14);
   color: #ff5c5c;
+}
+
+.deleteButton:active {
+  transform: scale(0.92);
 }

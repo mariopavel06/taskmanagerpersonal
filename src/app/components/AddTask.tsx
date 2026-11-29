@@ -1,4 +1,4 @@
-import {Dispatch, SetStateAction} from "react";
+import { Dispatch, SetStateAction } from "react";
 import styles from "./AddTask.module.css";
 import { Plus } from "lucide-react";
 
