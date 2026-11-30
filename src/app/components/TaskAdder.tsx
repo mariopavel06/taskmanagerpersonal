@@ -2,9 +2,19 @@
 
 import { supabase } from "../../lib/supabase";
 
-import { Dispatch, FormEvent, SetStateAction, useState } from "react";
+import {
+  Dispatch,
+  FormEvent,
+  SetStateAction,
+  UIEvent,
+  useRef,
+  useState,
+} from "react";
 import { X } from "lucide-react";
 import styles from "./TaskAdder.module.css";
+
+const WHEEL_ITEM_HEIGHT = 40;
+const WHEEL_VALUES = Array.from({ length: 30 }, (_, i) => i + 1); // 0 .. 30
 
 interface TaskAdderProps {
   taskAdder?: boolean;
@@ -20,11 +30,16 @@ export default function TaskAdder({
   currentDate,
 }: TaskAdderProps) {
   const [taskText, setTaskText] = useState("");
+  const [isRecurring, setIsRecurring] = useState(false);
+  const [recurringValue, setRecurringValue] = useState(1);
+  const wheelRef = useRef<HTMLDivElement>(null);
 
   if (!taskAdder) return null;
 
   const handleClose = () => {
     setTaskText("");
+    setIsRecurring(false);
+    setRecurringValue(1);
     setTaskAdder(false);
   };
 
@@ -32,20 +47,77 @@ export default function TaskAdder({
     e.preventDefault();
     const trimmed = taskText.trim();
 
-    if(!trimmed) return;
+    if (!trimmed) return;
 
     const formattedDate = currentDate.toLocaleDateString("en-CA");
-    const {error} = await supabase
-        .from("tasks")
-        .insert([{text: trimmed, completed: false, due_date: formattedDate}]);
+    const recurring = isRecurring ? recurringValue : 0;
+    const { error } = await supabase
+      .from("tasks")
+      .insert([
+        {
+          text: trimmed,
+          completed: false,
+          due_date: formattedDate,
+          recurring: recurring,
+        },
+      ]);
 
-    if(error) {
-        console.error("Error inserting task:", error.message);
+    if (error) {
+      console.error("Error inserting task:", error.message);
     }
 
     onAddTask?.();
     handleClose();
   };
+
+  const handleWheelScroll = (e: UIEvent<HTMLDivElement>) => {
+    const index = Math.round(e.currentTarget.scrollTop / WHEEL_ITEM_HEIGHT) + 1;
+    const clamped = Math.max(1, Math.min(30, index));
+    if (clamped !== recurringValue) {
+      setRecurringValue(clamped);
+    }
+  };
+
+  const scrollToValue = (val: number) => {
+    setRecurringValue(val);
+    wheelRef.current?.scrollTo({
+      top: (val - 1) * WHEEL_ITEM_HEIGHT,
+      behavior: "smooth",
+    });
+  };
+
+  const recurringForm = (
+    <div className={styles.recurringForm}>
+      <div className={styles.wheelWrapper}>
+        <div className={styles.wheelHighlight}>
+          <span className={styles.wheelUnit}>
+            {recurringValue === 1 ? "zi" : "zile"}
+          </span>
+        </div>
+
+        <div
+          ref={wheelRef}
+          className={styles.wheelScroller}
+          onScroll={handleWheelScroll}
+        >
+          {WHEEL_VALUES.map((num) => {
+            const isSelected = num === recurringValue;
+            return (
+              <div
+                key={num}
+                className={`${styles.wheelItem} ${
+                  isSelected ? styles.wheelItemSelected : ""
+                }`}
+                onClick={() => scrollToValue(num)}
+              >
+                {num}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div className={styles.overlay} onClick={handleClose}>
@@ -79,6 +151,21 @@ export default function TaskAdder({
             onChange={(e) => setTaskText(e.target.value)}
             autoFocus
           />
+
+          <div className={styles.recurringBtn}>
+            <p className={styles.recurringText}>Repetitiv?</p>
+            <label className={styles.switch}>
+              <input
+                type="checkbox"
+                className={styles.switchInput}
+                checked={isRecurring}
+                onChange={(e) => setIsRecurring(e.target.checked)}
+              />
+              <span className={styles.slider}></span>
+            </label>
+          </div>
+
+          {isRecurring && recurringForm}
 
           <div className={styles.actions}>
             <button

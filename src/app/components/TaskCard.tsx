@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Clock, Trash2 } from "lucide-react";
+import { Clock, Repeat, Trash2 } from "lucide-react";
 import styles from "./TaskCard.module.css";
 
 interface TaskCardProps {
@@ -10,6 +10,8 @@ interface TaskCardProps {
   onToggle?: (completed: boolean) => void;
   onDelete?: () => void;
   previouslyUncompleted?: boolean;
+  isRecurring?: boolean;
+  recurringDays?: number;
 }
 
 export default function TaskCard({
@@ -18,6 +20,8 @@ export default function TaskCard({
   onToggle,
   onDelete,
   previouslyUncompleted,
+  isRecurring,
+  recurringDays,
 }: TaskCardProps) {
   const [internalCompleted, setInternalCompleted] = useState(false);
   const isCompleted = completed ?? internalCompleted;
@@ -31,6 +35,8 @@ export default function TaskCard({
   return (
     <div
       className={`${styles.taskCard} ${isCompleted ? styles.completed : ""} ${
+        isRecurring && !isCompleted ? styles.recurring : ""
+      } ${
         previouslyUncompleted && !isCompleted
           ? styles.previouslyUncompleted
           : ""
@@ -63,6 +69,21 @@ export default function TaskCard({
       </button>
 
       <p className={styles.taskText}>{text}</p>
+
+      {isRecurring && !isCompleted && (
+        <span
+          className={styles.recurringIcon}
+          title={
+            recurringDays
+              ? `Task repetitiv (la fiecare ${recurringDays} ${
+                  recurringDays === 1 ? "zi" : "zile"
+                })`
+              : "Task repetitiv"
+          }
+        >
+          <Repeat size={17} strokeWidth={2.2} />
+        </span>
+      )}
 
       {previouslyUncompleted && !isCompleted && (
         <span className={styles.overdueIcon} title="Overdue task">

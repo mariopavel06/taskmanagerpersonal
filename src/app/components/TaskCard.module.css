@@ -111,6 +111,46 @@
   color: #ffffff;
 }
 
+.recurring {
+  background-color: rgba(168, 85, 247, 0.1);
+  border-color: rgba(168, 85, 247, 0.65);
+}
+
+.recurring:hover {
+  background-color: rgba(168, 85, 247, 0.16);
+  border-color: #c084fc;
+}
+
+.recurring .checkbox {
+  border-color: #a855f7;
+}
+
+.recurring:hover .checkbox {
+  border-color: #ffffff;
+}
+
+.recurring .taskText {
+  color: #ffffff;
+}
+
+.recurring.previouslyUncompleted {
+  background-color: rgba(168, 85, 247, 0.1);
+  border-color: rgba(250, 204, 21, 0.75);
+}
+
+.recurring.previouslyUncompleted:hover {
+  background-color: rgba(168, 85, 247, 0.16);
+  border-color: #fde047;
+}
+
+.recurringIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #c084fc;
+}
+
 .overdueIcon {
   display: flex;
   align-items: center;
