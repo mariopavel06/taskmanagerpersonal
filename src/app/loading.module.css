@@ -1,0 +1,56 @@
+.loadingWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  padding-top: 4px;
+}
+
+.skeletonCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 18px;
+  background-color: #141414;
+  border: 1px solid #222222;
+  border-radius: 16px;
+}
+
+.skeletonCheckbox {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background-color: #242424;
+  flex-shrink: 0;
+  animation: pulse 1.3s ease-in-out infinite;
+}
+
+.skeletonLine {
+  height: 16px;
+  border-radius: 6px;
+  background-color: #242424;
+  animation: pulse 1.3s ease-in-out infinite;
+}
+
+.short {
+  width: 55%;
+}
+
+.medium {
+  width: 72%;
+}
+
+.long {
+  width: 85%;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
