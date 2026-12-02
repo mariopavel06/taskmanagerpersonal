@@ -12,6 +12,7 @@ interface TaskCardProps {
   previouslyUncompleted?: boolean;
   isRecurring?: boolean;
   recurringDays?: number;
+  onEditRecurring?: () => void;
 }
 
 export default function TaskCard({
@@ -22,11 +23,13 @@ export default function TaskCard({
   previouslyUncompleted,
   isRecurring,
   recurringDays,
+  onEditRecurring,
 }: TaskCardProps) {
   const [internalCompleted, setInternalCompleted] = useState(false);
   const isCompleted = completed ?? internalCompleted;
 
   const handleToggle = () => {
+    if (!onToggle && completed !== undefined) return;
     const nextState = !isCompleted;
     setInternalCompleted(nextState);
     onToggle?.(nextState);
@@ -71,18 +74,25 @@ export default function TaskCard({
       <p className={styles.taskText}>{text}</p>
 
       {isRecurring && !isCompleted && (
-        <span
-          className={styles.recurringIcon}
+        <button
+          type="button"
+          className={styles.recurringButton}
+          aria-label="Schimbă intervalul repetitiv"
           title={
             recurringDays
-              ? `Task repetitiv (la fiecare ${recurringDays} ${
+              ? `La fiecare ${recurringDays} ${
                   recurringDays === 1 ? "zi" : "zile"
-                })`
-              : "Task repetitiv"
+                } — apasă pentru a modifica`
+              : "Modifică intervalul repetitiv"
           }
+          onClick={(e) => {
+            e.stopPropagation();
+            onEditRecurring?.();
+          }}
         >
-          <Repeat size={17} strokeWidth={2.2} />
-        </span>
+          <Repeat size={14} strokeWidth={2.3} />
+          {recurringDays ? <span>{recurringDays}z</span> : null}
+        </button>
       )}
 
       {previouslyUncompleted && !isCompleted && (

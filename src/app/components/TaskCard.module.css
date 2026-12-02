@@ -143,12 +143,34 @@
   border-color: #fde047;
 }
 
-.recurringIcon {
-  display: flex;
+.recurringButton {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   flex-shrink: 0;
-  color: #c084fc;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  background-color: rgba(168, 85, 247, 0.14);
+  color: #d8b4fe;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease, transform 0.1s ease;
+}
+
+.recurringButton:hover {
+  background-color: rgba(168, 85, 247, 0.28);
+  border-color: #c084fc;
+  color: #ffffff;
+}
+
+.recurringButton:active {
+  transform: scale(0.94);
 }
 
 .overdueIcon {

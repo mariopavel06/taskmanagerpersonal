@@ -6,6 +6,7 @@ import { supabase } from "../../lib/supabase";
 import styles from "./MainTasks.module.css";
 import TaskCard from "./TaskCard";
 import Loading from "../loading";
+import EditRecurringModal from "./EditRecurringModal";
 
 interface Task {
   id: number;
@@ -13,7 +14,10 @@ interface Task {
   completed: boolean;
   due_date?: string;
   recurring?: number;
+  isPreview?: boolean;
 }
+
+type TaskListType = "tasks" | "unfinished" | "recurring";
 
 interface MainTaskProps {
   refreshKey: number;
@@ -39,6 +43,8 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
   const [unfinishedTasks, setUnfinishedTasks] = useState<Task[]>([]);
   const [recurringTasks, setRecurringTasks] = useState<Task[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [localRefresh, setLocalRefresh] = useState(0);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
 
   useEffect(() => {
     const formattedSelectedDate = selectedDate.toLocaleDateString("en-CA");
@@ -46,16 +52,24 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
 
     async function fetchTasksForDate() {
       setIsLoading(true);
-      // 1. Fetch tasks explicitly due on the selected date
+      // 1. Fetch tasks explicitly due on the selected date and split regular vs recurring
       const { data: directTasks, error: directError } = await supabase
         .from("tasks")
         .select("*")
         .eq("due_date", formattedSelectedDate);
 
+      let directRecurring: Task[] = [];
+
       if (directError) {
         console.error("Error fetching tasks: ", directError.message);
       } else if (directTasks) {
-        setTasks(directTasks);
+        const regularTasks = directTasks.filter(
+          (t) => !t.recurring || t.recurring <= 0,
+        );
+        directRecurring = directTasks.filter(
+          (t) => t.recurring && t.recurring > 0,
+        );
+        setTasks(regularTasks);
       }
 
       // 2. If viewing today, fetch any uncompleted tasks from previous days
@@ -78,7 +92,7 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
         setUnfinishedTasks([]);
       }
 
-      // 3. If viewing a future date, project active recurring tasks that fall on selectedDate
+      // 3. Populate recurringTasks with direct recurring rows + future projected occurrences
       if (formattedSelectedDate > formattedTodayDate) {
         const { data: activeRecurring, error: recError } = await supabase
           .from("tasks")
@@ -89,35 +103,37 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
 
         if (recError) {
           console.error("Error fetching recurring tasks:", recError.message);
+          setRecurringTasks(directRecurring);
         } else if (activeRecurring) {
           const directTexts = new Set(
             (directTasks ?? []).map((t) => t.text.toLowerCase()),
           );
 
-          const dueOnSelectedDate = activeRecurring.filter((task) => {
-            if (!task.due_date || !task.recurring) return false;
-            if (directTexts.has(task.text.toLowerCase())) return false;
+          const dueOnSelectedDate: Task[] = activeRecurring
+            .filter((task) => {
+              if (!task.due_date || !task.recurring) return false;
+              if (directTexts.has(task.text.toLowerCase())) return false;
 
-            // Anchor from today if the recurring task is currently overdue, otherwise from its due_date
-            const anchorDate =
-              task.due_date < formattedTodayDate
-                ? formattedTodayDate
-                : task.due_date;
-            const diff = getDaysDiff(anchorDate, formattedSelectedDate);
-            return diff > 0 && diff % task.recurring === 0;
-          });
+              const anchorDate =
+                task.due_date < formattedTodayDate
+                  ? formattedTodayDate
+                  : task.due_date;
+              const diff = getDaysDiff(anchorDate, formattedSelectedDate);
+              return diff > 0 && diff % task.recurring === 0;
+            })
+            .map((task) => ({ ...task, isPreview: true }));
 
-          setRecurringTasks(dueOnSelectedDate);
+          setRecurringTasks([...directRecurring, ...dueOnSelectedDate]);
         }
       } else {
-        setRecurringTasks([]);
+        setRecurringTasks(directRecurring);
       }
 
       setIsLoading(false);
     }
 
     fetchTasksForDate();
-  }, [refreshKey, selectedDate]);
+  }, [refreshKey, selectedDate, localRefresh]);
 
   const spawnNextRecurringTask = async (task: Task) => {
     if (!task.recurring || task.recurring <= 0) return;
@@ -156,16 +172,22 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
   const handleToggleTask = async (
     task: Task,
     nextCompleted: boolean,
-    isUnfinished: boolean,
+    listType: TaskListType,
   ) => {
-    if (!isUnfinished) {
+    if (listType === "tasks") {
       setTasks((prev) =>
         prev.map((t) =>
           t.id === task.id ? { ...t, completed: nextCompleted } : t,
         ),
       );
-    } else {
+    } else if (listType === "unfinished") {
       setUnfinishedTasks((prev) =>
+        prev.map((t) =>
+          t.id === task.id ? { ...t, completed: nextCompleted } : t,
+        ),
+      );
+    } else {
+      setRecurringTasks((prev) =>
         prev.map((t) =>
           t.id === task.id ? { ...t, completed: nextCompleted } : t,
         ),
@@ -187,13 +209,33 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
     }
   };
 
-  const handleDeleteTask = async (taskId: number, isUnfinished: boolean) => {
-    if (!isUnfinished) {
-      setTasks((prev) => prev.filter((task) => task.id !== taskId));
-    } else {
-      setUnfinishedTasks((prev) => prev.filter((task) => task.id !== taskId));
+  const handleUpdateRecurringInterval = async (
+    task: Task,
+    newInterval: number,
+  ) => {
+    setEditingTask(null);
+
+    const { error } = await supabase
+      .from("tasks")
+      .update({ recurring: newInterval })
+      .eq("id", task.id);
+
+    if (error) {
+      console.error("Error updating recurring interval:", error.message);
+      return;
     }
-    setRecurringTasks((prev) => prev.filter((task) => task.id !== taskId));
+
+    setLocalRefresh((prev) => prev + 1);
+  };
+
+  const handleDeleteTask = async (taskId: number, listType: TaskListType) => {
+    if (listType === "tasks") {
+      setTasks((prev) => prev.filter((task) => task.id !== taskId));
+    } else if (listType === "unfinished") {
+      setUnfinishedTasks((prev) => prev.filter((task) => task.id !== taskId));
+    } else {
+      setRecurringTasks((prev) => prev.filter((task) => task.id !== taskId));
+    }
 
     const { error } = await supabase.from("tasks").delete().eq("id", taskId);
 
@@ -206,6 +248,24 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
     return <Loading />;
   }
 
+  const unfinishedTasksTitle = (
+    <div className={styles.specialTasks}>
+      <span className={`${styles.sectionDot} ${styles.overdueDot}`} />
+      <h2 className={styles.specialTasksTitle}>Overdue Tasks</h2>
+      <span className={styles.sectionCount}>{unfinishedTasks.length}</span>
+      <div className={styles.sectionLine} />
+    </div>
+  );
+
+  const recurringTasksTitle = (
+    <div className={styles.specialTasks}>
+      <span className={`${styles.sectionDot} ${styles.recurringDot}`} />
+      <h2 className={styles.specialTasksTitle}>Recurring Tasks</h2>
+      <span className={styles.sectionCount}>{recurringTasks.length}</span>
+      <div className={styles.sectionLine} />
+    </div>
+  );
+
   return (
     <div className={styles.tasks}>
       {tasks.map((task) => (
@@ -213,40 +273,65 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
           key={task.id}
           text={task.text}
           completed={task.completed}
-          isRecurring={Boolean(task.recurring && task.recurring > 0)}
-          recurringDays={task.recurring}
           onToggle={(nextCompleted) =>
-            handleToggleTask(task, nextCompleted, false)
+            handleToggleTask(task, nextCompleted, "tasks")
           }
-          onDelete={() => handleDeleteTask(task.id, false)}
+          onDelete={() => handleDeleteTask(task.id, "tasks")}
         />
       ))}
 
-      {unfinishedTasks.map((task) => (
-        <TaskCard
-          key={task.id}
-          text={task.text}
-          completed={task.completed}
-          previouslyUncompleted={true}
-          isRecurring={Boolean(task.recurring && task.recurring > 0)}
-          recurringDays={task.recurring}
-          onToggle={(nextCompleted) =>
-            handleToggleTask(task, nextCompleted, true)
-          }
-          onDelete={() => handleDeleteTask(task.id, true)}
-        />
-      ))}
+      {unfinishedTasks.length !== 0 ? unfinishedTasksTitle : ""}
 
+      {unfinishedTasks.map((task) => {
+        const isTaskRecurring = Boolean(task.recurring && task.recurring > 0);
+        return (
+          <TaskCard
+            key={task.id}
+            text={task.text}
+            completed={task.completed}
+            previouslyUncompleted={true}
+            isRecurring={isTaskRecurring}
+            recurringDays={task.recurring}
+            onEditRecurring={
+              isTaskRecurring ? () => setEditingTask(task) : undefined
+            }
+            onToggle={(nextCompleted) =>
+              handleToggleTask(task, nextCompleted, "unfinished")
+            }
+            onDelete={() => handleDeleteTask(task.id, "unfinished")}
+          />
+        );
+      })}
+
+      {recurringTasks.length !== 0 ? recurringTasksTitle : ""}
       {recurringTasks.map((task) => (
         <TaskCard
-          key={`recurring-preview-${task.id}`}
+          key={task.isPreview ? `recurring-preview-${task.id}` : task.id}
           text={task.text}
-          completed={false}
+          completed={task.isPreview ? false : task.completed}
           isRecurring={true}
           recurringDays={task.recurring}
-          onDelete={() => handleDeleteTask(task.id, false)}
+          onEditRecurring={() => setEditingTask(task)}
+          onToggle={
+            task.isPreview
+              ? undefined
+              : (nextCompleted) =>
+                  handleToggleTask(task, nextCompleted, "recurring")
+          }
+          onDelete={() => handleDeleteTask(task.id, "recurring")}
         />
       ))}
+
+      {editingTask && (
+        <EditRecurringModal
+          taskText={editingTask.text}
+          initialInterval={editingTask.recurring ?? 1}
+          onSave={(newInterval) =>
+            handleUpdateRecurringInterval(editingTask, newInterval)
+          }
+          onClose={() => setEditingTask(null)}
+        />
+      )}
 
       <div className={styles.completionRate}>
         <div className={styles.completed}></div>
