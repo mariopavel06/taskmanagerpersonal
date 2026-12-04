@@ -20,14 +20,16 @@ interface TaskAdderProps {
   taskAdder?: boolean;
   setTaskAdder: Dispatch<SetStateAction<boolean>>;
   onAddTask?: () => void;
-  currentDate: Date;
+  selectedDate: Date;
+  setSelectedDate: Dispatch<SetStateAction<Date>>;
 }
 
 export default function TaskAdder({
   taskAdder = true,
   setTaskAdder,
   onAddTask,
-  currentDate,
+  selectedDate,
+  setSelectedDate,
 }: TaskAdderProps) {
   const [taskText, setTaskText] = useState("");
   const [isRecurring, setIsRecurring] = useState(false);
@@ -43,24 +45,24 @@ export default function TaskAdder({
     setTaskAdder(false);
   };
 
+  const formattedDate = selectedDate.toLocaleDateString("en-CA");
+  const formattedToday = new Date().toLocaleDateString("en-CA");
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const trimmed = taskText.trim();
 
     if (!trimmed) return;
 
-    const formattedDate = currentDate.toLocaleDateString("en-CA");
     const recurring = isRecurring ? recurringValue : 0;
-    const { error } = await supabase
-      .from("tasks")
-      .insert([
-        {
-          text: trimmed,
-          completed: false,
-          due_date: formattedDate,
-          recurring: recurring,
-        },
-      ]);
+    const { error } = await supabase.from("tasks").insert([
+      {
+        text: trimmed,
+        completed: false,
+        due_date: formattedDate,
+        recurring: recurring,
+      },
+    ]);
 
     if (error) {
       console.error("Error inserting task:", error.message);
@@ -150,6 +152,18 @@ export default function TaskAdder({
             value={taskText}
             onChange={(e) => setTaskText(e.target.value)}
             autoFocus
+          />
+          <input
+            type="date"
+            className={styles.input}
+            value={formattedDate}
+            min={formattedToday}
+            required
+            onChange={(e) => {
+              if (!e.target.value || e.target.value < formattedToday) return;
+              const [year, month, day] = e.target.value.split("-").map(Number);
+              setSelectedDate(new Date(year, month - 1, day));
+            }}
           />
 
           <div className={styles.recurringBtn}>

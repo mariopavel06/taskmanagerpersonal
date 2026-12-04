@@ -187,7 +187,8 @@ export default function Home() {
         <TaskAdder
           setTaskAdder={setTaskAdder}
           onAddTask={() => setRefreshKey((prev) => prev + 1)}
-          currentDate={selectedDate}
+          setSelectedDate={setSelectedDate}
+          selectedDate={selectedDate}
         />
       )}
     </main>
