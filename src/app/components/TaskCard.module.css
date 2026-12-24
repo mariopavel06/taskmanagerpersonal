@@ -20,6 +20,15 @@
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
 }
 
+.nonInteractive {
+  cursor: default;
+}
+
+.nonInteractive:hover {
+  transform: none;
+  box-shadow: none;
+}
+
 .checkbox {
   display: flex;
   align-items: center;
@@ -44,6 +53,15 @@
 .checked {
   background-color: #ffffff;
   border-color: #ffffff;
+}
+
+.checkboxDisabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.taskCard:hover .checkboxDisabled {
+  border-color: inherit;
 }
 
 .taskCard:hover .checked {

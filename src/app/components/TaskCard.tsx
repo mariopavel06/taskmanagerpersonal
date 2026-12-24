@@ -27,9 +27,10 @@ export default function TaskCard({
 }: TaskCardProps) {
   const [internalCompleted, setInternalCompleted] = useState(false);
   const isCompleted = completed ?? internalCompleted;
+  const isToggleDisabled = !onToggle && completed !== undefined;
 
   const handleToggle = () => {
-    if (!onToggle && completed !== undefined) return;
+    if (isToggleDisabled) return;
     const nextState = !isCompleted;
     setInternalCompleted(nextState);
     onToggle?.(nextState);
@@ -43,13 +44,16 @@ export default function TaskCard({
         previouslyUncompleted && !isCompleted
           ? styles.previouslyUncompleted
           : ""
-      }`}
+      } ${isToggleDisabled ? styles.nonInteractive : ""}`}
       onClick={handleToggle}
     >
       <button
         type="button"
+        disabled={isToggleDisabled}
         aria-label={isCompleted ? "Mark as incomplete" : "Mark as completed"}
-        className={`${styles.checkbox} ${isCompleted ? styles.checked : ""}`}
+        className={`${styles.checkbox} ${isCompleted ? styles.checked : ""} ${
+          isToggleDisabled ? styles.checkboxDisabled : ""
+        }`}
         onClick={(e) => {
           e.stopPropagation();
           handleToggle();
@@ -101,17 +105,19 @@ export default function TaskCard({
         </span>
       )}
 
-      <button
-        type="button"
-        aria-label="Delete task"
-        className={styles.deleteButton}
-        onClick={(e) => {
-          e.stopPropagation();
-          onDelete?.();
-        }}
-      >
-        <Trash2 size={16} strokeWidth={2} />
-      </button>
+      {onDelete && (
+        <button
+          type="button"
+          aria-label="Delete task"
+          className={styles.deleteButton}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
+        >
+          <Trash2 size={16} strokeWidth={2} />
+        </button>
+      )}
     </div>
   );
 }

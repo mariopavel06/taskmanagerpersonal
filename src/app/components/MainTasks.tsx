@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
+import { updateRecurringInterval } from "../../lib/recurringTasks";
 
 import styles from "./MainTasks.module.css";
 import TaskCard from "./TaskCard";
@@ -45,6 +46,7 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [localRefresh, setLocalRefresh] = useState(0);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const togglingIdsRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
     const formattedSelectedDate = selectedDate.toLocaleDateString("en-CA");
@@ -99,7 +101,8 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
           .select("*")
           .gt("recurring", 0)
           .eq("completed", false)
-          .lt("due_date", formattedSelectedDate);
+          .lt("due_date", formattedSelectedDate)
+          .order("due_date", { ascending: true });
 
         if (recError) {
           console.error("Error fetching recurring tasks:", recError.message);
@@ -108,11 +111,22 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
           const directTexts = new Set(
             (directTasks ?? []).map((t) => t.text.toLowerCase()),
           );
+          const seenRecurringTexts = new Set<string>();
 
           const dueOnSelectedDate: Task[] = activeRecurring
             .filter((task) => {
               if (!task.due_date || !task.recurring) return false;
-              if (directTexts.has(task.text.toLowerCase())) return false;
+
+              const normalizedText = task.text.toLowerCase();
+              if (
+                directTexts.has(normalizedText) ||
+                seenRecurringTexts.has(normalizedText)
+              ) {
+                return false;
+              }
+
+              // Keep only one active recurring chain per task text
+              seenRecurringTexts.add(normalizedText);
 
               const anchorDate =
                 task.due_date < formattedTodayDate
@@ -145,15 +159,36 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
         : formattedTodayDate;
     const nextDueDate = addDaysToDateStr(baseDate, task.recurring);
 
-    // Avoid inserting a duplicate if the next occurrence already exists
-    const { data: existing } = await supabase
+    // Check if any future uncompleted row already exists for this task text
+    const { data: existingFuture } = await supabase
       .from("tasks")
       .select("id")
       .eq("text", task.text)
-      .eq("due_date", nextDueDate)
-      .limit(1);
+      .eq("completed", false)
+      .gt("due_date", baseDate)
+      .neq("id", task.id);
 
-    if (existing && existing.length > 0) return;
+    if (existingFuture && existingFuture.length > 0) {
+      const [keepRow, ...extraRows] = existingFuture;
+
+      // Keep one future row synced to the latest due_date & recurring interval
+      await supabase
+        .from("tasks")
+        .update({ due_date: nextDueDate, recurring: task.recurring })
+        .eq("id", keepRow.id);
+
+      // Clean up any extra duplicate future rows
+      if (extraRows.length > 0) {
+        await supabase
+          .from("tasks")
+          .delete()
+          .in(
+            "id",
+            extraRows.map((row) => row.id),
+          );
+      }
+      return;
+    }
 
     const { error } = await supabase.from("tasks").insert([
       {
@@ -169,43 +204,87 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
     }
   };
 
+  const removeSpawnedRecurringTask = async (task: Task) => {
+    if (!task.recurring || task.recurring <= 0) return;
+
+    const formattedTodayDate = new Date().toLocaleDateString("en-CA");
+    const baseDate =
+      task.due_date && task.due_date > formattedTodayDate
+        ? task.due_date
+        : formattedTodayDate;
+
+    const { error } = await supabase
+      .from("tasks")
+      .delete()
+      .eq("text", task.text)
+      .eq("completed", false)
+      .gt("due_date", baseDate)
+      .neq("id", task.id);
+
+    if (error) {
+      console.error("Error removing spawned recurring task:", error.message);
+    }
+  };
+
+  const isSelectedToday =
+    selectedDate.toLocaleDateString("en-CA") ===
+    new Date().toLocaleDateString("en-CA");
+
   const handleToggleTask = async (
     task: Task,
     nextCompleted: boolean,
     listType: TaskListType,
   ) => {
-    if (listType === "tasks") {
-      setTasks((prev) =>
-        prev.map((t) =>
-          t.id === task.id ? { ...t, completed: nextCompleted } : t,
-        ),
-      );
-    } else if (listType === "unfinished") {
-      setUnfinishedTasks((prev) =>
-        prev.map((t) =>
-          t.id === task.id ? { ...t, completed: nextCompleted } : t,
-        ),
-      );
-    } else {
-      setRecurringTasks((prev) =>
-        prev.map((t) =>
-          t.id === task.id ? { ...t, completed: nextCompleted } : t,
-        ),
-      );
-    }
-
-    const { error } = await supabase
-      .from("tasks")
-      .update({ completed: nextCompleted })
-      .eq("id", task.id);
-
-    if (error) {
-      console.error("Error updating task state:", error.message);
+    if (task.recurring && task.recurring > 0 && !isSelectedToday) {
       return;
     }
 
-    if (nextCompleted && task.recurring && task.recurring > 0) {
-      await spawnNextRecurringTask(task);
+    if (togglingIdsRef.current.has(task.id)) {
+      return;
+    }
+
+    togglingIdsRef.current.add(task.id);
+
+    try {
+      if (listType === "tasks") {
+        setTasks((prev) =>
+          prev.map((t) =>
+            t.id === task.id ? { ...t, completed: nextCompleted } : t,
+          ),
+        );
+      } else if (listType === "unfinished") {
+        setUnfinishedTasks((prev) =>
+          prev.map((t) =>
+            t.id === task.id ? { ...t, completed: nextCompleted } : t,
+          ),
+        );
+      } else {
+        setRecurringTasks((prev) =>
+          prev.map((t) =>
+            t.id === task.id ? { ...t, completed: nextCompleted } : t,
+          ),
+        );
+      }
+
+      const { error } = await supabase
+        .from("tasks")
+        .update({ completed: nextCompleted })
+        .eq("id", task.id);
+
+      if (error) {
+        console.error("Error updating task state:", error.message);
+        return;
+      }
+
+      if (task.recurring && task.recurring > 0) {
+        if (nextCompleted) {
+          await spawnNextRecurringTask(task);
+        } else {
+          await removeSpawnedRecurringTask(task);
+        }
+      }
+    } finally {
+      togglingIdsRef.current.delete(task.id);
     }
   };
 
@@ -215,17 +294,10 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
   ) => {
     setEditingTask(null);
 
-    const { error } = await supabase
-      .from("tasks")
-      .update({ recurring: newInterval })
-      .eq("id", task.id);
-
-    if (error) {
-      console.error("Error updating recurring interval:", error.message);
-      return;
+    const updated = await updateRecurringInterval(task, newInterval);
+    if (updated) {
+      setLocalRefresh((prev) => prev + 1);
     }
-
-    setLocalRefresh((prev) => prev + 1);
   };
 
   const handleDeleteTask = async (taskId: number, listType: TaskListType) => {
@@ -241,6 +313,11 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
 
     if (error) {
       console.error("Error deleting task:", error.message);
+      return;
+    }
+
+    if (listType === "recurring") {
+      setLocalRefresh((prev) => prev + 1);
     }
   };
 
@@ -313,12 +390,16 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
           recurringDays={task.recurring}
           onEditRecurring={() => setEditingTask(task)}
           onToggle={
+            !task.isPreview && isSelectedToday
+              ? (nextCompleted) =>
+                  handleToggleTask(task, nextCompleted, "recurring")
+              : undefined
+          }
+          onDelete={
             task.isPreview
               ? undefined
-              : (nextCompleted) =>
-                  handleToggleTask(task, nextCompleted, "recurring")
+              : () => handleDeleteTask(task.id, "recurring")
           }
-          onDelete={() => handleDeleteTask(task.id, "recurring")}
         />
       ))}
 

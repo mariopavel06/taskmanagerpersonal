@@ -34,6 +34,8 @@ export default function TaskAdder({
   const [taskText, setTaskText] = useState("");
   const [isRecurring, setIsRecurring] = useState(false);
   const [recurringValue, setRecurringValue] = useState(1);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const wheelRef = useRef<HTMLDivElement>(null);
 
   if (!taskAdder) return null;
@@ -42,6 +44,8 @@ export default function TaskAdder({
     setTaskText("");
     setIsRecurring(false);
     setRecurringValue(1);
+    setErrorMsg("");
+    setIsSubmitting(false);
     setTaskAdder(false);
   };
 
@@ -52,7 +56,30 @@ export default function TaskAdder({
     e.preventDefault();
     const trimmed = taskText.trim();
 
-    if (!trimmed) return;
+    if (!trimmed || isSubmitting) return;
+
+    setErrorMsg("");
+    setIsSubmitting(true);
+
+    const { data: existingTasks, error: checkError } = await supabase
+      .from("tasks")
+      .select("id")
+      .ilike("text", trimmed)
+      .eq("completed", false)
+      .limit(1);
+
+    if (checkError) {
+      console.error("Error checking duplicate task:", checkError.message);
+      setErrorMsg("Eroare la verificarea task-ului. Încearcă din nou.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (existingTasks && existingTasks.length > 0) {
+      setErrorMsg("Există deja un task cu exact același text.");
+      setIsSubmitting(false);
+      return;
+    }
 
     const recurring = isRecurring ? recurringValue : 0;
     const { error } = await supabase.from("tasks").insert([
@@ -66,6 +93,9 @@ export default function TaskAdder({
 
     if (error) {
       console.error("Error inserting task:", error.message);
+      setErrorMsg("Nu s-a putut adăuga task-ul. Încearcă din nou.");
+      setIsSubmitting(false);
+      return;
     }
 
     onAddTask?.();
@@ -150,7 +180,10 @@ export default function TaskAdder({
             className={styles.input}
             placeholder="Ce ai de făcut?"
             value={taskText}
-            onChange={(e) => setTaskText(e.target.value)}
+            onChange={(e) => {
+              setTaskText(e.target.value);
+              if (errorMsg) setErrorMsg("");
+            }}
             autoFocus
           />
           <input
@@ -181,6 +214,8 @@ export default function TaskAdder({
 
           {isRecurring && recurringForm}
 
+          {errorMsg && <div className={styles.errorBox}>{errorMsg}</div>}
+
           <div className={styles.actions}>
             <button
               type="button"
@@ -192,9 +227,9 @@ export default function TaskAdder({
             <button
               type="submit"
               className={styles.submitBtn}
-              disabled={!taskText.trim()}
+              disabled={!taskText.trim() || isSubmitting}
             >
-              Adaugă
+              {isSubmitting ? "Se adaugă..." : "Adaugă"}
             </button>
           </div>
         </form>
