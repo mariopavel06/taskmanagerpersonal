@@ -1,20 +1,43 @@
 .card {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-width: 74px;
+  gap: 5px;
+  min-width: 76px;
   height: 80px;
-  padding: 10px 8px;
+  padding: 10px 10px;
   border-radius: 14px;
   background-color: #141414;
   border: 1px solid #2a2a2a;
   color: #ffffff;
+  font-family: var(--font-task-card);
   cursor: pointer;
   user-select: none;
   transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
   scroll-snap-align: center;
+}
+
+.dateRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.todayLabel {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.active .todayLabel {
+  color: #111111;
+  opacity: 0.7;
 }
 
 .card:hover {

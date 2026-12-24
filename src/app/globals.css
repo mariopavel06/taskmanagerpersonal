@@ -1,17 +1,79 @@
+:root {
+  /* Typography */
+  --font-section-title: "Inter", "Segoe UI", system-ui, -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --font-task-card: "Inter", "Segoe UI", system-ui, -apple-system,
+    BlinkMacSystemFont, sans-serif;
+
+  /* App Surfaces */
+  --bg-canvas: #000000;
+  --bg-surface: #141414;
+  --bg-surface-hover: #1e1e1e;
+  --border-subtle: #262626;
+  --text-primary: #ffffff;
+  --text-muted: #9a9a9a;
+
+  /* Tick / Complete Button */
+  --check-btn-bg: #141414;
+  --check-btn-bg-hover: #262626;
+  --check-btn-icon: #ffffff;
+  --check-btn-checked-bg: #22c55e;
+  --check-btn-checked-icon: #052e16;
+
+  /* Normal Task — White */
+  --task-normal-bg: #f6f6f4;
+  --task-normal-bg-hover: #ffffff;
+  --task-normal-text: #111111;
+  --task-normal-muted: #5c5c5c;
+  --task-normal-border: rgba(17, 17, 17, 0.16);
+  --task-normal-pill-bg: rgba(17, 17, 17, 0.06);
+  --task-normal-circle-bg: #ffffff;
+
+  /* Overdue Task — Yellow */
+  --task-overdue-bg: #f5d76e;
+  --task-overdue-bg-hover: #f8df82;
+  --task-overdue-text: #1c1705;
+  --task-overdue-muted: #574913;
+  --task-overdue-border: rgba(28, 23, 5, 0.22);
+  --task-overdue-pill-bg: rgba(28, 23, 5, 0.08);
+  --task-overdue-circle-bg: #fff9e6;
+
+  /* Recurring Task — Blue */
+  --task-recurring-bg: #8ab4f8;
+  --task-recurring-bg-hover: #9bc0fa;
+  --task-recurring-text: #0b192c;
+  --task-recurring-muted: #1e3a5f;
+  --task-recurring-border: rgba(11, 25, 44, 0.24);
+  --task-recurring-pill-bg: rgba(11, 25, 44, 0.09);
+  --task-recurring-circle-bg: #eff5ff;
+
+  /* Completed Task — Muted Dark */
+  --task-completed-bg: #161616;
+  --task-completed-bg-hover: #1c1c1c;
+  --task-completed-text: #6b6b6b;
+  --task-completed-muted: #525252;
+  --task-completed-border: #2a2a2a;
+  --task-completed-circle-bg: #262626;
+
+  /* Danger */
+  --danger-text: #e11d48;
+  --danger-bg: rgba(225, 29, 72, 0.12);
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
-  background-color: black;
+  background-color: var(--bg-canvas);
   margin: 0;
   padding: 0;
-  color: white;
+  color: var(--text-primary);
   color-scheme: dark;
 }
 
 .line {
   width: 100%;
-  background-color:#222222;;
+  background-color: var(--border-subtle);
   height: 1px;
 }

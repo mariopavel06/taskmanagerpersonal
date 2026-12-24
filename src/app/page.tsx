@@ -159,6 +159,10 @@ export default function Home() {
         <div className={styles.monthDaysWrapper}>
           {monthDays().map((day) => {
             const isSelected = day.number === selectedDate.getDate();
+            const isToday =
+              selectedYear === today.getFullYear() &&
+              selectedMonthIndex === today.getMonth() &&
+              day.number === today.getDate();
 
             return (
               <DayCard
@@ -167,6 +171,7 @@ export default function Home() {
                 number={day.number}
                 name={day.name}
                 isActive={isSelected}
+                isToday={isToday}
                 onClick={() =>
                   setSelectedDate(
                     new Date(selectedYear, selectedMonthIndex, day.number),

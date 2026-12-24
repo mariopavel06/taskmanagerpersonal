@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CalendarCheck2 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { updateRecurringInterval } from "../../lib/recurringTasks";
 
@@ -226,9 +227,10 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
     }
   };
 
-  const isSelectedToday =
-    selectedDate.toLocaleDateString("en-CA") ===
-    new Date().toLocaleDateString("en-CA");
+  const formattedSelectedDate = selectedDate.toLocaleDateString("en-CA");
+  const formattedTodayDate = new Date().toLocaleDateString("en-CA");
+  const isSelectedToday = formattedSelectedDate === formattedTodayDate;
+  const isPastDate = formattedSelectedDate < formattedTodayDate;
 
   const handleToggleTask = async (
     task: Task,
@@ -325,6 +327,11 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
     return <Loading />;
   }
 
+  const hasNoTasks =
+    tasks.length === 0 &&
+    unfinishedTasks.length === 0 &&
+    recurringTasks.length === 0;
+
   const unfinishedTasksTitle = (
     <div className={styles.specialTasks}>
       <span className={`${styles.sectionDot} ${styles.overdueDot}`} />
@@ -345,6 +352,19 @@ export default function MainTasks({ refreshKey, selectedDate }: MainTaskProps) {
 
   return (
     <div className={styles.tasks}>
+      {hasNoTasks && (
+        <div className={styles.emptyState}>
+          <div className={styles.emptyIconWrapper}>
+            <CalendarCheck2 size={26} strokeWidth={1.8} />
+          </div>
+          <p className={styles.emptyTitle}>No tasks for this day</p>
+          <p className={styles.emptySubtitle}>
+            {isPastDate
+              ? "Nothing was scheduled for this day."
+              : "Tap the + button below to add a new task."}
+          </p>
+        </div>
+      )}
       {tasks.map((task) => (
         <TaskCard
           key={task.id}

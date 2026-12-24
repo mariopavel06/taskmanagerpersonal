@@ -1,23 +1,33 @@
 .taskCard {
+  --card-bg: var(--task-normal-bg);
+  --card-bg-hover: var(--task-normal-bg-hover);
+  --card-text: var(--task-normal-text);
+  --card-muted: var(--task-normal-muted);
+  --card-border: var(--task-normal-border);
+  --card-pill-bg: var(--task-normal-pill-bg);
+  --card-circle-bg: var(--task-normal-circle-bg);
+
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
+  gap: 16px;
   width: 100%;
-  padding: 16px 18px;
-  background-color: #141414;
-  border: 1px solid #2a2a2a;
-  border-radius: 16px;
+  padding: 18px 20px 16px;
+  background-color: var(--card-bg);
+  border: 1px solid transparent;
+  border-radius: 24px;
+  color: var(--card-text);
+  font-family: var(--font-task-card);
   cursor: pointer;
   user-select: none;
-  transition: transform 0.15s ease, background-color 0.15s ease,
-    border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, background-color 0.18s ease,
+    border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .taskCard:hover {
-  background-color: #1c1c1c;
-  border-color: #3f3f3f;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  background-color: var(--card-bg-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
 }
 
 .nonInteractive {
@@ -25,178 +35,213 @@
 }
 
 .nonInteractive:hover {
+  background-color: var(--card-bg);
   transform: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+/* Recurring Task — Blue */
+.recurring {
+  --card-bg: var(--task-recurring-bg);
+  --card-bg-hover: var(--task-recurring-bg-hover);
+  --card-text: var(--task-recurring-text);
+  --card-muted: var(--task-recurring-muted);
+  --card-border: var(--task-recurring-border);
+  --card-pill-bg: var(--task-recurring-pill-bg);
+  --card-circle-bg: var(--task-recurring-circle-bg);
+}
+
+/* Overdue Task — Yellow */
+.previouslyUncompleted {
+  --card-bg: var(--task-overdue-bg);
+  --card-bg-hover: var(--task-overdue-bg-hover);
+  --card-text: var(--task-overdue-text);
+  --card-muted: var(--task-overdue-muted);
+  --card-border: var(--task-overdue-border);
+  --card-pill-bg: var(--task-overdue-pill-bg);
+  --card-circle-bg: var(--task-overdue-circle-bg);
+}
+
+/* Overdue + Recurring combined: Yellow card with a crisp blue ring */
+.recurring.previouslyUncompleted {
+  border: 2px solid var(--task-recurring-bg);
+}
+
+/* Completed Task — Muted Dark */
+.completed {
+  --card-bg: var(--task-completed-bg);
+  --card-bg-hover: var(--task-completed-bg-hover);
+  --card-text: var(--task-completed-text);
+  --card-muted: var(--task-completed-muted);
+  --card-border: var(--task-completed-border);
+  --card-pill-bg: rgba(255, 255, 255, 0.04);
+  --card-circle-bg: var(--task-completed-circle-bg);
+  border-color: var(--task-completed-border);
   box-shadow: none;
 }
 
-.checkbox {
+.completed:hover {
+  box-shadow: none;
+}
+
+.topRow {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border-radius: 7px;
-  border: 1.8px solid #555555;
-  background-color: transparent;
-  color: #000000;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease,
-    transform 0.1s ease;
-}
-
-.taskCard:hover .checkbox {
-  border-color: #888888;
-}
-
-.checked {
-  background-color: #ffffff;
-  border-color: #ffffff;
-}
-
-.checkboxDisabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.taskCard:hover .checkboxDisabled {
-  border-color: inherit;
-}
-
-.taskCard:hover .checked {
-  border-color: #ffffff;
-}
-
-.checkIcon {
-  width: 13px;
-  height: 13px;
-  opacity: 0;
-  transform: scale(0.6);
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-.checked .checkIcon {
-  opacity: 1;
-  transform: scale(1);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
 }
 
 .taskText {
   flex: 1;
-  margin: 0;
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
-    sans-serif;
-  font-size: 15.5px;
-  font-weight: 500;
-  letter-spacing: 0.15px;
-  line-height: 1.5;
-  color: #f5f5f7;
+  margin: 2px 0 0;
+  font-family: var(--font-task-card);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+  line-height: 1.35;
+  color: var(--card-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   word-break: break-word;
   transition: color 0.15s ease;
 }
 
-.completed {
-  background-color: #0f0f0f;
-  border-color: #1f1f1f;
-}
-
 .completed .taskText {
-  color: #6e6e6e;
   text-decoration: line-through;
 }
 
-.previouslyUncompleted {
-  background-color: rgba(250, 204, 21, 0.08);
-  border-color: rgba(250, 204, 21, 0.65);
+/* Signature high-contrast circular tick button (top-right) */
+.checkCircle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background-color: var(--check-btn-bg);
+  color: var(--check-btn-icon);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3),
+    0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 0.14s ease, background-color 0.16s ease,
+    border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.previouslyUncompleted:hover {
-  background-color: rgba(250, 204, 21, 0.14);
-  border-color: #fde047;
+.taskCard:hover .checkCircle:not(:disabled) {
+  transform: scale(1.07);
+  background-color: var(--check-btn-bg-hover);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
 }
 
-.previouslyUncompleted .checkbox {
-  border-color: #facc15;
+.checkCircle:active:not(:disabled) {
+  transform: scale(0.93);
 }
 
-.previouslyUncompleted:hover .checkbox {
-  border-color: #ffffff;
+.checkIcon {
+  opacity: 0.9;
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-.previouslyUncompleted .taskText {
-  color: #ffffff;
+.taskCard:hover .checkCircle:not(:disabled) .checkIcon {
+  opacity: 1;
 }
 
-.recurring {
-  background-color: rgba(168, 85, 247, 0.1);
-  border-color: rgba(168, 85, 247, 0.65);
+.checked {
+  background-color: var(--check-btn-checked-bg);
+  border-color: var(--check-btn-checked-bg);
+  color: var(--check-btn-checked-icon);
+  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.32);
 }
 
-.recurring:hover {
-  background-color: rgba(168, 85, 247, 0.16);
-  border-color: #c084fc;
+.taskCard:hover .checked:not(:disabled) {
+  background-color: #4ade80;
+  border-color: #4ade80;
+  box-shadow: 0 6px 18px rgba(34, 197, 94, 0.42);
 }
 
-.recurring .checkbox {
-  border-color: #a855f7;
+.checked .checkIcon {
+  opacity: 1;
 }
 
-.recurring:hover .checkbox {
-  border-color: #ffffff;
+.checkCircleDisabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  box-shadow: none;
 }
 
-.recurring .taskText {
-  color: #ffffff;
+.checkCircleDisabled .checkIcon {
+  opacity: 0.5;
 }
 
-.recurring.previouslyUncompleted {
-  background-color: rgba(168, 85, 247, 0.1);
-  border-color: rgba(250, 204, 21, 0.75);
+.bottomRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.recurring.previouslyUncompleted:hover {
-  background-color: rgba(168, 85, 247, 0.16);
-  border-color: #fde047;
+.metaGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--card-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
 }
 
-.recurringButton {
+.metaIcon {
+  flex-shrink: 0;
+}
+
+.metaDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--card-muted);
+  opacity: 0.65;
+}
+
+.metaText {
+  line-height: 1;
+}
+
+.rightActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Outlined pill button (bottom-right, inspired by the "High Priority" pill) */
+.pillButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  flex-shrink: 0;
-  padding: 5px 9px;
+  gap: 5px;
+  padding: 6px 13px;
   border-radius: 999px;
-  border: 1px solid rgba(192, 132, 252, 0.35);
-  background-color: rgba(168, 85, 247, 0.14);
-  color: #d8b4fe;
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  border: 1px solid var(--card-border);
+  background-color: var(--card-pill-bg);
+  color: var(--card-text);
+  font-family: inherit;
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease,
-    color 0.15s ease, transform 0.1s ease;
+    transform 0.1s ease;
 }
 
-.recurringButton:hover {
-  background-color: rgba(168, 85, 247, 0.28);
-  border-color: #c084fc;
-  color: #ffffff;
+.pillButton:hover {
+  background-color: var(--card-circle-bg);
+  border-color: var(--card-text);
 }
 
-.recurringButton:active {
-  transform: scale(0.94);
-}
-
-.overdueIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: #facc15;
+.pillButton:active {
+  transform: scale(0.95);
 }
 
 .deleteButton {
@@ -204,21 +249,22 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 30px;
-  height: 30px;
+  width: 38px;
+  height: 38px;
   padding: 0;
-  border: none;
-  border-radius: 9px;
-  background-color: transparent;
-  color: #666666;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background-color: var(--card-pill-bg);
+  color: var(--card-muted);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease,
-    transform 0.1s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease, transform 0.1s ease;
 }
 
 .deleteButton:hover {
-  background-color: rgba(255, 77, 77, 0.14);
-  color: #ff5c5c;
+  background-color: var(--danger-bg);
+  border-color: var(--danger-text);
+  color: var(--danger-text);
 }
 
 .deleteButton:active {

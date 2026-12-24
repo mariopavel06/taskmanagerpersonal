@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Clock, Repeat, Trash2 } from "lucide-react";
+import { Check, Clock, Repeat, Trash2 } from "lucide-react";
 import styles from "./TaskCard.module.css";
 
 interface TaskCardProps {
@@ -36,6 +36,14 @@ export default function TaskCard({
     onToggle?.(nextState);
   };
 
+  const statusLabel = isCompleted
+    ? "Finalizat"
+    : previouslyUncompleted
+      ? "Overdue"
+      : isRecurring
+        ? "Repetitiv"
+        : "De făcut";
+
   return (
     <div
       className={`${styles.taskCard} ${isCompleted ? styles.completed : ""} ${
@@ -47,78 +55,85 @@ export default function TaskCard({
       } ${isToggleDisabled ? styles.nonInteractive : ""}`}
       onClick={handleToggle}
     >
-      <button
-        type="button"
-        disabled={isToggleDisabled}
-        aria-label={isCompleted ? "Mark as incomplete" : "Mark as completed"}
-        className={`${styles.checkbox} ${isCompleted ? styles.checked : ""} ${
-          isToggleDisabled ? styles.checkboxDisabled : ""
-        }`}
-        onClick={(e) => {
-          e.stopPropagation();
-          handleToggle();
-        }}
-      >
-        <svg
-          className={styles.checkIcon}
-          viewBox="0 0 16 16"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
+      <div className={styles.topRow}>
+        <p className={styles.taskText}>{text}</p>
+
+        <button
+          type="button"
+          disabled={isToggleDisabled}
+          aria-label={isCompleted ? "Mark as incomplete" : "Mark as completed"}
+          className={`${styles.checkCircle} ${
+            isCompleted ? styles.checked : ""
+          } ${isToggleDisabled ? styles.checkCircleDisabled : ""}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            handleToggle();
+          }}
         >
-          <path
-            d="M3.5 8.5L6.5 11.5L12.5 4.5"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+          <Check
+            className={styles.checkIcon}
+            size={18}
+            strokeWidth={isCompleted ? 2.8 : 2.2}
           />
-        </svg>
-      </button>
-
-      <p className={styles.taskText}>{text}</p>
-
-      {isRecurring && !isCompleted && (
-        <button
-          type="button"
-          className={styles.recurringButton}
-          aria-label="Schimbă intervalul repetitiv"
-          title={
-            recurringDays
-              ? `La fiecare ${recurringDays} ${
-                  recurringDays === 1 ? "zi" : "zile"
-                } — apasă pentru a modifica`
-              : "Modifică intervalul repetitiv"
-          }
-          onClick={(e) => {
-            e.stopPropagation();
-            onEditRecurring?.();
-          }}
-        >
-          <Repeat size={14} strokeWidth={2.3} />
-          {recurringDays ? <span>{recurringDays}z</span> : null}
         </button>
-      )}
+      </div>
 
-      {previouslyUncompleted && !isCompleted && (
-        <span className={styles.overdueIcon} title="Overdue task">
-          <Clock size={17} strokeWidth={2.2} />
-        </span>
-      )}
+      <div className={styles.bottomRow}>
+        <div className={styles.metaGroup}>
+          {previouslyUncompleted && !isCompleted ? (
+            <Clock size={14} strokeWidth={2.2} className={styles.metaIcon} />
+          ) : isRecurring && !isCompleted ? (
+            <Repeat size={14} strokeWidth={2.2} className={styles.metaIcon} />
+          ) : (
+            <span className={styles.metaDot} />
+          )}
+          <span className={styles.metaText}>{statusLabel}</span>
+        </div>
 
-      {onDelete && (
-        <button
-          type="button"
-          aria-label="Delete task"
-          className={styles.deleteButton}
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete();
-          }}
-        >
-          <Trash2 size={16} strokeWidth={2} />
-        </button>
-      )}
+        <div className={styles.rightActions}>
+          {isRecurring && !isCompleted && (
+            <button
+              type="button"
+              className={styles.pillButton}
+              aria-label="Schimbă intervalul repetitiv"
+              title={
+                recurringDays
+                  ? `La fiecare ${recurringDays} ${
+                      recurringDays === 1 ? "zi" : "zile"
+                    } — apasă pentru a modifica`
+                  : "Modifică intervalul repetitiv"
+              }
+              onClick={(e) => {
+                e.stopPropagation();
+                onEditRecurring?.();
+              }}
+            >
+              <Repeat size={13} strokeWidth={2.3} />
+              <span>
+                {recurringDays
+                  ? `${recurringDays} ${recurringDays === 1 ? "zi" : "zile"}`
+                  : "Repetitiv"}
+              </span>
+            </button>
+          )}
+
+          {onDelete && (
+            <button
+              type="button"
+              aria-label="Delete task"
+              className={styles.deleteButton}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete();
+              }}
+            >
+              <Trash2 size={17} strokeWidth={2.1} />
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
+
 
